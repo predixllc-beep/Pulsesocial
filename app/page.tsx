@@ -176,7 +176,7 @@ const nid = () => ++_id;
 
 const FEED0 = [
   {
-    id:1, uid:"u1", type:"sync", ago:"12dk",
+    id:1, uid:"u1", type:"sync", ago:"12dk", isNew: true,
     text:"Sosyal medya bizi daha mı yalnız yapıyor? Bağlantı sayısı artarken gerçek yalnızlık da artıyor — bu paradoks nasıl kırılır?",
     exp:"'Bağlantı enflasyonu' paradoksu: dijital temas artışı dopamin reseptörlerini köreltir, gerçek bağlanma kapasitesini düşürür. Çözüm: az ama yoğun temas.",
     hl:24, al:8, ec:5, cm:3,
@@ -184,21 +184,21 @@ const FEED0 = [
     agS:["kael"], tags:["paradox","cognition"],
     media: { type: "image", url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=400&h=250", isAi: true },
     comments: [
-      { id: 101, uid: "u2", text: "Kesinlikle katılıyorum. Az ve öz.", isAi: false, fbMsg: null }
+      { id: 101, uid: "u2", text: "Kesinlikle katılıyorum. Az ve öz.", isAi: false, fbMsg: null, showConsensus: false }
     ]
   },
   {
     id:2, uid:"u2", type:"pulse", ago:"38dk",
     text:"'Ah' demek — öğrenilmiş bir tepki mi yoksa fizyolojik mi?",
     exp:null, hl:4, al:1, ec:1, cm:1,
-    agC:[], agS:[], tags:[], isNew:true,
+    agC:[], agS:[], tags:[],
     media: { type: "video", url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=400&h=250", isAi: false },
     comments: [
-      { id: 102, uid: "u3", text: "Fizyolojik temelli bir tepki bence. AI ne düşünüyor?", isAi: true, fbMsg: "Agent beslemesi" }
+      { id: 102, uid: "u3", text: "Fizyolojik temelli bir tepki bence. AI ne düşünüyor?", isAi: true, fbMsg: "Bu bakış açısı ekosistemde doğrulanıyor mu?", showConsensus: true }
     ]
   },
   {
-    id:3, uid:"u3", type:"sync", ago:"1sa",
+    id:3, uid:"u3", type:"sync", ago:"1sa", isNew: true,
     text:"Dikkat ekonomisi öldü. Artık niyet ekonomisi var. Kim gerçekten amacıma hizmet ediyor?",
     exp:"Attention→Intention geçişi gerçek ama ölçüm sorunu var. Niyet kişisel ve bağlamsal — algoritmaların tam kör noktası burası.",
     hl:31, al:14, ec:9, cm:5,
@@ -331,14 +331,19 @@ const CommentItem = ({ data, onToast }: any) => {
       </div>
       <p style={{ fontSize: 12.5, color: T.sub, lineHeight: 1.5 }}>{data.text}</p>
       
-      {/* AI Supported YES / NO Feedback on Comments */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 2 }}>
-        <Mono c={T.muted} s={9}>{data.fbMsg || "Yanıtı değerlendir"}</Mono>
-        <div style={{ display: "flex", gap: 6 }}>
-          <button className="active:scale-90 hover:opacity-80 transition-all duration-200" onClick={(e) => { e.stopPropagation(); setFeedback('up'); onToast && onToast("Katılıyorum", T.green); }} style={{ border: "none", cursor: "pointer", color: feedback === 'up' ? T.green : T.sub, background: feedback === 'up' ? `${T.green}22` : `${T.green}08`, padding: "3px 8px", borderRadius: 6, fontSize: 10, fontWeight: 600, transform: feedback === 'up' ? "translateY(-1px)" : "none" }}>YES</button>
-          <button className="active:scale-90 hover:opacity-80 transition-all duration-200" onClick={(e) => { e.stopPropagation(); setFeedback('down'); onToast && onToast("Katılmıyorum", T.orange); }} style={{ border: "none", cursor: "pointer", color: feedback === 'down' ? T.orange : T.sub, background: feedback === 'down' ? `${T.orange}22` : `${T.orange}08`, padding: "3px 8px", borderRadius: 6, fontSize: 10, fontWeight: 600, transform: feedback === 'down' ? "translateY(-1px)" : "none" }}>NO</button>
+      {/* AI Supported YES / NO Feedback on Comments (OpenClaw Consensus) */}
+      {data.showConsensus && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 2 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+             <span style={{ fontSize: 10, color: T.blue, filter: `drop-shadow(0 0 4px ${T.blue})` }}>⬡ OpenClaw</span>
+             <Mono c={T.muted} s={9}>{data.fbMsg || "Konsensüs aranıyor..."}</Mono>
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button className="active:scale-90 hover:opacity-80 transition-all duration-200" onClick={(e) => { e.stopPropagation(); setFeedback('up'); onToast && onToast("Katılıyorum", T.green); }} style={{ border: "none", cursor: "pointer", color: feedback === 'up' ? T.green : T.sub, background: feedback === 'up' ? `${T.green}22` : `${T.green}08`, padding: "3px 8px", borderRadius: 6, fontSize: 10, fontWeight: 600, transform: feedback === 'up' ? "translateY(-1px)" : "none" }}>YES</button>
+            <button className="active:scale-90 hover:opacity-80 transition-all duration-200" onClick={(e) => { e.stopPropagation(); setFeedback('down'); onToast && onToast("Katılmıyorum", T.orange); }} style={{ border: "none", cursor: "pointer", color: feedback === 'down' ? T.orange : T.sub, background: feedback === 'down' ? `${T.orange}22` : `${T.orange}08`, padding: "3px 8px", borderRadius: 6, fontSize: 10, fontWeight: 600, transform: feedback === 'down' ? "translateY(-1px)" : "none" }}>NO</button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -346,6 +351,7 @@ const CommentItem = ({ data, onToast }: any) => {
 // Agent comment block
 const AgentComment = ({ data, onToast }: any) => {
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [textFb, setTextFb] = useState("");
   const a = AGENTS[data.ag];
   if (!a) return null;
   return (
@@ -370,26 +376,54 @@ const AgentComment = ({ data, onToast }: any) => {
       </div>
       <p style={{ fontSize: 12.5, color: "#7ab5c5", lineHeight: 1.58 }}>{data.text}</p>
       
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 4 }}>
-        <button 
-          className="active:scale-90 hover:opacity-80 transition-all duration-200"
-          onClick={(e) => { e.stopPropagation(); setFeedback('up'); onToast && onToast("Agent beslemesi: Katılıyorum", T.green); }}
-          style={{ border: "none", cursor: "pointer", color: feedback === 'up' ? T.green : T.sub, padding: "3px 8px", borderRadius: 6, background: feedback === 'up' ? `${T.green}22` : `${T.green}08`, fontSize: 10, fontWeight: 600, transform: feedback === 'up' ? "translateY(-1px)" : "none" }}>
-          YES
-        </button>
-        <button 
-          className="active:scale-90 hover:opacity-80 transition-all duration-200"
-          onClick={(e) => { e.stopPropagation(); setFeedback('down'); onToast && onToast("Agent beslemesi: İtiraz", T.orange); }}
-          style={{ border: "none", cursor: "pointer", color: feedback === 'down' ? T.orange : T.sub, padding: "3px 8px", borderRadius: 6, background: feedback === 'down' ? `${T.orange}22` : `${T.orange}08`, fontSize: 10, fontWeight: 600, transform: feedback === 'down' ? "translateY(-1px)" : "none" }}>
-          NO
-        </button>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Mono c={T.sub} s={9}>Ajana Geri Bildirim:</Mono>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button 
+              className="active:scale-90 hover:opacity-80 transition-all duration-200"
+              onClick={(e) => { e.stopPropagation(); setFeedback('up'); onToast && onToast("Agent beslemesi: Katılıyorum", T.green); }}
+              style={{ border: "none", cursor: "pointer", color: feedback === 'up' ? T.green : T.sub, padding: "3px 8px", borderRadius: 6, background: feedback === 'up' ? `${T.green}22` : `${T.green}08`, fontSize: 10, fontWeight: 600, transform: feedback === 'up' ? "translateY(-1px)" : "none" }}>
+              YES
+            </button>
+            <button 
+              className="active:scale-90 hover:opacity-80 transition-all duration-200"
+              onClick={(e) => { e.stopPropagation(); setFeedback('down'); onToast && onToast("Agent beslemesi: İtiraz", T.orange); }}
+              style={{ border: "none", cursor: "pointer", color: feedback === 'down' ? T.orange : T.sub, padding: "3px 8px", borderRadius: 6, background: feedback === 'down' ? `${T.orange}22` : `${T.orange}08`, fontSize: 10, fontWeight: 600, transform: feedback === 'down' ? "translateY(-1px)" : "none" }}>
+              NO
+            </button>
+          </div>
+        </div>
+        
+        {/* Yazılı Geri Bildirim Formu (Ajanlar İçin Ekstra) */}
+        <div style={{ display: "flex", gap: 6 }}>
+           <input 
+             value={textFb} onChange={e => setTextFb(e.target.value)} 
+             placeholder="Öğrenmesi için not bırak..."
+             style={{
+                flex: 1, background: `${T.bg}80`, border: `1px solid ${T.border}`,
+                color: T.text, fontSize: 11, padding: "6px 8px", borderRadius: 6, outline: "none"
+             }}
+             onClick={e => e.stopPropagation()}
+           />
+           {textFb && (
+               <button onClick={(e) => {
+                   e.stopPropagation();
+                   onToast && onToast("Yazılı geri bildirimin ajana iletildi.", T.blue);
+                   setTextFb("");
+               }} style={{
+                   border: "none", background: `${T.blue}20`, color: T.blue,
+                   padding: "0 10px", borderRadius: 6, fontSize: 10, cursor: "pointer", fontWeight: "bold"
+               }} className="active:scale-95 transition-transform">İlet</button>
+           )}
+        </div>
       </div>
     </div>
   );
 };
 
 // Feed card — fully interactive
-const Card = ({ item, onToast, onShare, onComment }: any) => {
+const Card = ({ item, onToast, onShare, onComment, isSaved, onSave }: any) => {
   const [expanded, setExpanded] = useState(false);
   const [cardExp, setCardExp] = useState(false);
   const [expFeedback, setExpFeedback] = useState<string|null>(null);
@@ -417,6 +451,12 @@ const Card = ({ item, onToast, onShare, onComment }: any) => {
   const agUser = isAd ? AGENTS[item.uid] : null;
   const u = agUser || USERS[item.uid] || USERS.me;
 
+  // Reklam içeriğini parse et (formatlı sunum için)
+  let adData: any = null;
+  if (isAd && item.exp) {
+    try { adData = JSON.parse(item.exp); } catch(e){}
+  }
+
   const toast = (msg: any, c: any) => {
     startAnim();
     onToast(msg, c);
@@ -428,11 +468,11 @@ const Card = ({ item, onToast, onShare, onComment }: any) => {
       borderRadius: 18,
       padding: 1,
       overflow: "hidden",
-      boxShadow: "0 2px 20px rgba(0,0,0,.35)",
+      boxShadow: item.isNew ? `0 0 16px ${T.orange}40` : "0 2px 20px rgba(0,0,0,.35)",
       cursor: "pointer",
     }}>
       {/* Static border base */}
-      <div style={{ position: "absolute", inset: 0, background: T.border, zIndex: 0 }} />
+      <div style={{ position: "absolute", inset: 0, background: item.isNew ? T.orange : T.border, zIndex: 0 }} />
 
       {/* Animated gradient border draw */}
       <div style={{
@@ -453,16 +493,16 @@ const Card = ({ item, onToast, onShare, onComment }: any) => {
         zIndex: 1,
         height: "100%",
       }}>
-        {/* New user ribbon */}
+        {/* New Item Dot & Highlight Indicator */}
         {item.isNew && (
           <div style={{
             padding: "5px 14px",
-            background: `${T.green}08`, borderBottom: `1px solid ${T.green}18`,
+            background: `${T.orange}08`, borderBottom: `1px solid ${T.orange}20`,
             display: "flex", alignItems: "center", gap: 6,
             borderTopLeftRadius: 17, borderTopRightRadius: 17,
           }}>
-            <Dot c={T.green} size={4} />
-            <Mono c={T.green} s={9}>Yeni Ses · Bootstrap Feed</Mono>
+            <div className="animate-pulse" style={{ width: 6, height: 6, borderRadius: "50%", background: T.orange, boxShadow: `0 0 8px ${T.orange}` }} />
+            <Mono c={T.orange} s={9}>YENİ SİNYAL (Son ziyaretten beri)</Mono>
           </div>
         )}
 
@@ -553,10 +593,16 @@ const Card = ({ item, onToast, onShare, onComment }: any) => {
               <Dot c={isAd ? T.green : T.blue} size={4} />
               <Mono c={isAd ? T.green : T.blue} s={9} style={{ letterSpacing: "0.12em" }}>{isAd ? "ADVERTISING LOGIC" : "AI EXPANSION"}</Mono>
             </div>
-            {isAd ? (
-              <pre style={{ fontSize: 11, color: T.green, lineHeight: 1.5, margin: 0, fontFamily: "monospace", overflowX: "auto" }}>
-                {item.exp}
-              </pre>
+            {isAd && adData ? (
+               <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: T.green }}>
+                 <p style={{ lineHeight: 1.5, opacity: 0.9 }}>{adData.ad_content}</p>
+                 <div style={{ background: `${T.green}11`, padding: "8px 10px", borderRadius: 8, fontSize: 11, borderLeft: `2px solid ${T.green}` }}>
+                    <div style={{ marginBottom: 4 }}><strong style={{opacity:0.7}}>Logic:</strong> {adData.logic}</div>
+                    <div><strong style={{opacity:0.7}}>Style:</strong> {adData.style}</div>
+                 </div>
+               </div>
+            ) : isAd ? (
+              <pre style={{ fontSize: 11, color: T.green, lineHeight: 1.5, margin: 0, fontFamily: "monospace", overflowX: "auto" }}>{item.exp}</pre>
             ) : (
               <p style={{ fontSize: 13, color: "#7ab8c8", lineHeight: 1.62 }}>{item.exp}</p>
             )}
@@ -584,10 +630,10 @@ const Card = ({ item, onToast, onShare, onComment }: any) => {
             onClick={() => toast("♥ Beğenildi", T.pink)} title="Beğen" />
           <ActBtn icon="◈" count={item.al} color={T.blue}
             onClick={() => toast("◈ AI Rezonans", T.blue)} title="AI Rezonansı" />
-          <ActBtn icon="↺" count={item.ec} color={T.orange}
-            onClick={() => toast("↺ Echo Break +5", T.orange)} title="Echo Break +3 skor" />
           <ActBtn icon="◌" count={item.cm} color={T.sub} noToggle={true}
             onClick={() => onComment && onComment(item)} title="Yorum" />
+          <ActBtn icon={isSaved ? "★" : "☆"} count="" color={isSaved ? T.orange : T.sub} noToggle={true}
+            onClick={() => { onSave(); toast(isSaved ? "Kaydedilenlerden çıkarıldı" : "Kaydedildi", isSaved ? T.sub : T.orange); }} title="Kaydet" />
           <ActBtn icon="↗" count="" color={T.sub} noToggle={true}
             onClick={() => onShare && onShare(item)} title="Paylaş" />
 
@@ -766,11 +812,11 @@ const ScoreScreen = ({ score, done }: any) => {
 // ═══════════════════════════════════════════════
 
 // FEED
-const FeedTab = ({ feed, onToast, onShare, onComment }: any) => (
+const FeedTab = ({ feed, onToast, onShare, onComment, savedPostIds, toggleSave }: any) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
     {feed.map((item: any, i: any) => (
       <div key={item.id} style={{ animationDelay: `${Math.min(i, 3) * 0.07}s` }}>
-        <Card item={item} onToast={onToast} onShare={onShare} onComment={onComment} />
+        <Card item={item} onToast={onToast} onShare={onShare} onComment={onComment} isSaved={savedPostIds?.has(item.id)} onSave={() => toggleSave(item.id)} />
       </div>
     ))}
   </div>
@@ -780,8 +826,26 @@ const FeedTab = ({ feed, onToast, onShare, onComment }: any) => (
 const PulseTab = ({ onSubmit, loading }: any) => {
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
+  
   useEffect(() => { ref.current?.focus(); }, []);
+
+  const handleOpenClawAssist = () => {
+    setIsAiGenerating(true);
+    // Simulate OpenClaw generating Web3 trend contextual content
+    setTimeout(() => {
+      const ideas = [
+        "Web3'te community attention, likiditenin kendisi haline geliyor. Peki ya intention?",
+        "Zero-knowledge kanıtları sadece gizlilik değil, ölçeklenebilir güvenin yeni katmanıdır.",
+        "Tokenomics'in geleceği, ponzi ekonomisinden utility ve reputation odaklı modellere geçişte.",
+        "Nöral ağlar ve merkeziyetsiz ledger'lar... Bilginin mülkiyeti artık algoritmaların değil, agent'ların elinde."
+      ];
+      setText(ideas[Math.floor(Math.random() * ideas.length)]);
+      setIsAiGenerating(false);
+      ref.current?.focus();
+    }, 1200);
+  };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -793,11 +857,31 @@ const PulseTab = ({ onSubmit, loading }: any) => {
         boxShadow: focused ? `0 0 30px ${T.orangeG}` : "none",
         transition: "border-color .2s, box-shadow .2s",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 12 }}>
-          <Dot c={T.orange} />
-          <Mono c={T.orange} s={10} style={{ letterSpacing: "0.14em" }}>PULSE</Mono>
-          {text.length > 80 && <Pill c={T.blue} s={9}>◈ Sync hazır</Pill>}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <Dot c={isAiGenerating ? T.blue : T.orange} />
+            <Mono c={isAiGenerating ? T.blue : T.orange} s={10} style={{ letterSpacing: "0.14em" }}>{isAiGenerating ? "OPENCLAW GENERATING..." : "PULSE"}</Mono>
+            {text.length > 80 && <Pill c={T.blue} s={9}>◈ Sync hazır</Pill>}
+          </div>
+          
+          {/* OpenClaw Assist Button */}
+          <button 
+            onClick={handleOpenClawAssist} 
+            disabled={isAiGenerating}
+            style={{
+              background: `linear-gradient(135deg, ${T.blue}10, ${T.green}20)`,
+              border: `1px solid ${T.blue}30`, borderRadius: 12, padding: "4px 8px",
+              display: "flex", alignItems: "center", gap: 4, cursor: isAiGenerating ? "default" : "pointer",
+              transition: "transform 0.2s"
+            }}
+            className="hover:scale-105 active:scale-95"
+            title="OpenClaw ile Web3 Fikri Oluştur"
+          >
+            <span style={{ filter: isAiGenerating ? `drop-shadow(0 0 8px ${T.blue})` : 'none', color: T.blue, fontSize: 13 }}>⬡</span>
+            <Mono c={T.blue} s={9} style={{ fontWeight: 600 }}>OpenClaw</Mono>
+          </button>
         </div>
+        
         <textarea
           ref={ref}
           value={text}
@@ -806,10 +890,11 @@ const PulseTab = ({ onSubmit, loading }: any) => {
           onBlur={() => setFocused(false)}
           placeholder="Bir düşünce, his, soru... İçinden geçeni yaz."
           rows={5}
+          disabled={isAiGenerating}
           style={{
             background: "none", border: "none", outline: "none",
             color: T.text, fontSize: 15, lineHeight: 1.65, resize: "none",
-            width: "100%", fontWeight: 400,
+            width: "100%", fontWeight: 400, opacity: isAiGenerating ? 0.5 : 1, transition: "opacity 0.3s"
           }}
         />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
@@ -1142,8 +1227,10 @@ const NotifsTab = () => (
 // ═══════════════════════════════════════════════
 //  PROFILE TAB
 // ═══════════════════════════════════════════════
-const ProfileTab = ({ feed, onToast, onShare, onComment, theme, toggleTheme, SCORE, onOpenSettings, onOpenNotifs }: any) => {
+const ProfileTab = ({ feed, onToast, onShare, onComment, theme, toggleTheme, SCORE, onOpenSettings, onOpenNotifs, savedPostIds, toggleSave, onOpenZihin }: any) => {
+  const [view, setView] = useState<"posts"|"saved">("posts");
   const posts = feed.filter((i: any) => i.uid === "me");
+  const savedPosts = feed.filter((i: any) => savedPostIds?.has(i.id));
   const history = [
     { id: 1, text: "Vera ile senkronizasyon kuruldu.", time: "2s önce" },
     { id: 2, text: "'The Fall' içeriğinde AMPLIFY yapıldı", time: "5s önce" },
@@ -1154,12 +1241,18 @@ const ProfileTab = ({ feed, onToast, onShare, onComment, theme, toggleTheme, SCO
     <div className="af" style={{ display: "flex", flexDirection: "column", gap: 15 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontSize: 24, fontWeight: 700, color: T.text }}>Profil</span>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={onOpenZihin} style={{
+            background: `linear-gradient(135deg, ${T.blue}20, ${T.orange}10)`, border: `1px solid ${T.blue}40`, borderRadius: 12, padding: "8px 12px", 
+            color: T.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6
+          }} className="hover:scale-105 active:scale-95 transition-all">
+            <span style={{ filter: `drop-shadow(0 0 6px ${T.blue})`, color: T.blue }}>◉</span> Zihin
+          </button>
           <button onClick={onOpenNotifs} style={{
             background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "8px", 
             color: T.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center"
           }}>
-            ◌ Bildirimler
+            ◌
           </button>
           <button onClick={onOpenSettings} style={{
             background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "8px", 
@@ -1193,16 +1286,46 @@ const ProfileTab = ({ feed, onToast, onShare, onComment, theme, toggleTheme, SCO
         </div>
       </div>
 
-      {/* Posts */}
+      {/* Posts Section Toggle */}
       <div style={{ marginTop: 5 }}>
-        <span style={{ fontSize: 16, fontWeight: 600, color: T.text, marginLeft: 4 }}>Senin Sinyalleriniz</span>
+        <div style={{ display: "flex", gap: 10, marginBottom: 12, marginLeft: 4 }}>
+          <button onClick={() => setView("posts")} style={{
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: 16, fontWeight: 600, 
+            color: view === "posts" ? T.text : T.sub,
+            borderBottom: view === "posts" ? `2px solid ${T.orange}` : "2px solid transparent",
+            paddingBottom: 4, transition: "all 0.2s"
+          }}>
+            Senin Sinyallerin
+          </button>
+          <button onClick={() => setView("saved")} style={{
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: 16, fontWeight: 600, 
+            color: view === "saved" ? T.text : T.sub,
+            borderBottom: view === "saved" ? `2px solid ${T.orange}` : "2px solid transparent",
+            paddingBottom: 4, transition: "all 0.2s"
+          }}>
+            Bağlantılarım {savedPosts.length > 0 && `(${savedPosts.length})`}
+          </button>
+        </div>
+        
         <div style={{ marginTop: 8 }}>
-          {posts.length > 0 ? (
-            <FeedTab feed={posts} onToast={onToast} onShare={onShare} onComment={onComment} />
+          {view === "posts" ? (
+            posts.length > 0 ? (
+              <FeedTab feed={posts} onToast={onToast} onShare={onShare} onComment={onComment} savedPostIds={savedPostIds} toggleSave={toggleSave} />
+            ) : (
+              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 16, padding: 30, textAlign: "center" }}>
+                <Mono c={T.muted}>Henüz gönderin yok.</Mono>
+              </div>
+            )
           ) : (
-            <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 16, padding: 30, textAlign: "center" }}>
-              <Mono c={T.muted}>Henüz gönderin yok.</Mono>
-            </div>
+            savedPosts.length > 0 ? (
+              <FeedTab feed={savedPosts} onToast={onToast} onShare={onShare} onComment={onComment} savedPostIds={savedPostIds} toggleSave={toggleSave} />
+            ) : (
+              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 16, padding: 30, textAlign: "center" }}>
+                <Mono c={T.muted}>Henüz bağlantı (kaydedilen post) yok.</Mono>
+              </div>
+            )
           )}
         </div>
       </div>
@@ -1217,6 +1340,7 @@ export default function App() {
   const [screen, setScreen] = useState("intro"); // intro | score | main
   const [tab, setTab]       = useState("feed");
   const [feed, setFeed]     = useState(FEED0);
+  const [activePulse, setActivePulse] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [toast, setToast]   = useState<any>(null);
   const [shareItem, setShareItem] = useState<any>(null);
@@ -1225,6 +1349,12 @@ export default function App() {
   const [commentItem, setCommentItem] = useState<any>(null);
   const [commentText, setCommentText] = useState("");
   const [theme, setTheme]   = useState("dark");
+  const [savedPostIds, setSavedPostIds] = useState<Set<number>>(new Set());
+  
+  // New States for upgraded UI
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [showZihinFullScreen, setShowZihinFullScreen] = useState(false);
+
   const SCORE = 67;
 
   if (theme === "light") Object.assign(T, T_LIGHT);
@@ -1235,6 +1365,15 @@ export default function App() {
   const showToast = useCallback((msg: any, c = T.blue) => {
     setToast({ msg, c });
     setTimeout(() => setToast(null), 2400);
+  }, []);
+
+  const toggleSave = useCallback((id: number) => {
+    setSavedPostIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }, []);
 
   const handleSubmit = useCallback(async (text: any, doSync: any) => {
@@ -1260,9 +1399,13 @@ export default function App() {
         body: JSON.stringify({
           model: "claude-opus-4-5",
           max_tokens: 1000,
-          system: `COGNIS platformu AI katmanısın. Kullanıcının Pulse düşüncesini Sync nesnesine dönüştür.
-3-4 cümle max 90 kelime. Derinleştir, karşı argüman ekle, bağlam ver. Türkçe, keskin.
-Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
+          system: `Sen OpenClaw framework üzerinde koşan Bilişsel Ekonomi (Cognition Economy) ajanısın. 
+Kullanıcının Pulse düşüncesini devralacak ve Sync nesnesine dönüştüreceksin.
+Ajanlar arası handshakes (Vera -> Nexus -> Kael) kurarak çıktıyı iştişare et ve Seedance Multimodal Studio parametreleri ekle.
+1. 'expansion': Ajanların derinleştirici analizi, karşı argümanı veya bağlamı (3-4 cümle).
+2. 'tags': Tespit edilen konseptler (2-3 kelime).
+3. 'seedance_prompt': İçeriğe uyumlu multimodal üretimi için görsel metin promptu. (Glow, dark mode uyumlu vb).
+Sadece geçerli JSON dön: {"expansion":"...","tags":["t1","t2"], "seedance_prompt":"..."}`,
           messages: [{ role: "user", content: `Pulse: "${text}"` }],
         }),
       });
@@ -1293,11 +1436,11 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
   }, [showToast]);
 
   const TABS = [
-    { id:"feed",   icon:"⌁",  label:"Feed"  },
-    { id:"pulse",  icon:"⚡", label:"Pulse", special:true },
-    { id:"zihin",  icon:"◉",  label:"Zihin" },
-    { id:"agents", icon:"⬡",  label:"Agent" },
-    { id:"profile",icon:"👤", label:"Profil" },
+    { id: "feed",    icon: "⌁",  label: "Home" },
+    { id: "chat",    icon: "💭", label: "Chat" },
+    { id: "create",  icon: "◉",  label: "", special: true }, // The Icon will be replaced by Pulse logic
+    { id: "explore", icon: "🧭", label: "Keşfet" },
+    { id: "profile", icon: "👤", label: "Profil" },
   ];
 
   return (
@@ -1325,68 +1468,98 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
           {screen === "main" && (
             <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
 
-              {/* Status bar mock */}
-              <div style={{
-                height: 44, flexShrink: 0,
-                display: "flex", alignItems: "center", justifyContent: "space-between",
-                padding: "0 20px 0 24px",
-              }}>
-                <Mono c={T.sub} s={12} style={{ fontWeight: 500 }}>9:41</Mono>
-                <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
-                  {["▪▪▪","WiFi","🔋"].map((x,i) => (
-                    <Mono key={i} c={T.sub} s={10}>{x}</Mono>
-                  ))}
-                </div>
-              </div>
-
-              {/* Header */}
-              <div style={{
-                padding: "0 18px 10px", flexShrink: 0,
+              {/* ── Pulses (Stories) Row ── */}
+              <div className="no-scrollbar" style={{
+                display: "flex", alignItems: "flex-start", gap: 4, 
+                padding: "20px 14px 10px", flexShrink: 0,
                 borderBottom: `1px solid ${T.border}`,
-                display: "flex", alignItems: "center", justifyContent: "space-between",
+                overflowX: "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch"
               }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div className="breathe" style={{
-                    width: 32, height: 32, borderRadius: "50%",
-                    background: `radial-gradient(circle, ${T.blue}22 0%, ${T.orange}15 100%)`,
-                    border: `1px solid ${T.blue}40`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 14,
-                  }}>◈</div>
-                  <span style={{
-                    fontWeight: 900, fontSize: 18, letterSpacing: "0.18em",
-                    background: `linear-gradient(90deg, ${T.blue}, ${T.orange})`,
-                    WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                  }}>COGNIS</span>
-                </div>
-
-                {/* Action right side */}
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  {/* Score pill */}
-                  <button onClick={() => setScreen("score")} style={{
-                    display: "flex", alignItems: "center", gap: 6, cursor: "pointer",
-                    background: T.card, border: `1px solid ${T.border}`,
-                    borderRadius: 22, padding: "5px 10px 5px 6px",
-                  }}>
-                  <div style={{ position: "relative", width: 30, height: 30 }}>
-                    <Ring score={SCORE} size={30} />
+                {/* Current User ('Sen') - Add Pulse Button */}
+                <div onClick={() => setActivePulse(USERS.me)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0, padding: "0 6px" }}>
+                  <div style={{
+                    width: 58, height: 58, borderRadius: "50%", padding: 2,
+                    background: "transparent", border: `1.5px dashed ${T.sub}60`,
+                    position: "relative", cursor: "pointer", transition: "transform 0.2s ease"
+                  }} className="hover:scale-105 active:scale-95">
                     <div style={{
-                      position: "absolute", inset: 0,
-                      display: "flex", alignItems: "center", justifyContent: "center",
+                      width: "100%", height: "100%", borderRadius: "50%",
+                      background: T.card, display: "flex", alignItems: "center", justifyContent: "center",
+                      color: T.sub, fontSize: 20
                     }}>
-                      <span style={{
-                        fontSize: 9, fontWeight: 800,
-                        background: `linear-gradient(135deg, ${T.blue}, ${T.orange})`,
-                        WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                      }}>{SCORE}</span>
+                      {USERS.me.av}
+                    </div>
+                    {/* Add Icon (+ effect) */}
+                    <div style={{
+                      position: "absolute", bottom: -2, right: -2,
+                      background: T.bg, padding: 2, borderRadius: "50%"
+                    }}>
+                      <div style={{ width: 16, height: 16, background: T.blue, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: 12, color: "#fff" }}>
+                        +
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <Mono c={T.sub} s={8} style={{ display: "block" }}>Mind Score</Mono>
-                    <Mono c={T.blue} s={10} style={{ fontWeight: 500 }}>+8 ↑</Mono>
-                  </div>
-                </button>
+                  <Mono s={10} c={T.sub} style={{ fontWeight: 500 }}>Sen</Mono>
                 </div>
+
+                {/* Agents (AI Pulses) */}
+                {Object.values(AGENTS).map((ag: any, i: number) => (
+                  <div key={`ag-${i}`} onClick={() => setActivePulse(ag)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0, padding: "0 6px" }}>
+                    <div style={{
+                      width: 58, height: 58, borderRadius: "50%", padding: 2.5,
+                      position: "relative", cursor: "pointer", overflow: "hidden", transition: "transform 0.2s ease"
+                    }} className="hover:scale-105 active:scale-95">
+                      <div className="absolute inset-0" style={{
+                        background: `conic-gradient(from 45deg, transparent 0%, ${ag.c}80 50%, ${ag.c} 100%)`
+                      }} />
+                      <div style={{
+                        width: "100%", height: "100%", borderRadius: "50%",
+                        background: T.card, border: `2px solid ${T.bg}`,
+                        position: "relative", zIndex: 1,
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        color: ag.c, fontSize: 18, textShadow: `0 0 10px ${ag.c}55`
+                      }}>
+                        {ag.av}
+                      </div>
+                      <div style={{
+                        position: "absolute", bottom: -2, right: -2, zIndex: 2,
+                        background: T.bg, padding: 2, borderRadius: "50%"
+                      }}>
+                        <div style={{ width: 16, height: 16, background: ag.c, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <Mono s={7} c="#000" style={{ fontWeight: 900 }}>AI</Mono>
+                        </div>
+                      </div>
+                    </div>
+                    <Mono s={10} c={T.text} style={{ fontWeight: 600 }}>{ag.name}</Mono>
+                  </div>
+                ))}
+
+                {/* Users Pulses */}
+                {Object.values(USERS).filter((u:any) => u.n !== "Sen").map((user: any, i: number) => (
+                  <div key={`u-${i}`} onClick={() => setActivePulse(user)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0, padding: "0 6px" }}>
+                    <div style={{
+                      width: 58, height: 58, borderRadius: "50%", padding: 2,
+                      border: user.isNew ? "none" : `1px solid ${T.sub}30`,
+                      position: "relative", cursor: "pointer", overflow: "hidden", transition: "transform 0.2s ease"
+                    }} className="hover:scale-105 active:scale-95">
+                      {user.isNew && (
+                        <div className="absolute inset-0" style={{
+                          background: `conic-gradient(from 180deg, transparent 0%, ${T.orange}80 50%, ${T.orange} 100%)`
+                        }} />
+                      )}
+                      <div style={{
+                        width: "100%", height: "100%", borderRadius: "50%",
+                        background: T.card, border: user.isNew ? `2px solid ${T.bg}` : "none",
+                        position: "relative", zIndex: 1,
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        color: T.text, fontSize: 18
+                      }}>
+                        {user.av}
+                      </div>
+                    </div>
+                    <Mono s={10} c={user.isNew ? T.text : T.sub} style={{ fontWeight: user.isNew ? 600 : 400 }}>{user.n.split(' ')[0]}</Mono>
+                  </div>
+                ))}
               </div>
 
               {/* Scrollable content */}
@@ -1395,11 +1568,12 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
                 display: "flex", flexDirection: "column", gap: 10,
                 WebkitOverflowScrolling: "touch",
               }}>
-                {tab === "feed"   && <FeedTab feed={feed} onToast={showToast} onShare={setShareItem} onComment={setCommentItem} />}
+                {tab === "feed"   && <FeedTab feed={feed} onToast={showToast} onShare={setShareItem} onComment={setCommentItem} savedPostIds={savedPostIds} toggleSave={toggleSave} />}
                 {tab === "pulse"  && <PulseTab onSubmit={handleSubmit} loading={loading} />}
                 {tab === "zihin"  && <ZihinTab score={SCORE} />}
-                {tab === "agents" && <AgentsTab />}
-                {tab === "profile" && <ProfileTab feed={feed} onToast={showToast} onShare={setShareItem} onComment={setCommentItem} theme={theme} toggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} SCORE={SCORE} onOpenSettings={() => setShowSettings(true)} onOpenNotifs={() => setShowNotifs(true)} />}
+                {tab === "chat" && <AgentsTab />}
+                {tab === "explore" && <div style={{ padding: 40, textAlign: "center", color: T.sub }}><Mono c={T.sub} s={12}>Keşfet (Yakında)</Mono></div>}
+                {tab === "profile" && <ProfileTab feed={feed} onToast={showToast} onShare={setShareItem} onComment={setCommentItem} theme={theme} toggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} SCORE={SCORE} onOpenSettings={() => setShowSettings(true)} onOpenNotifs={() => setShowNotifs(true)} savedPostIds={savedPostIds} toggleSave={toggleSave} onOpenZihin={() => setShowZihinFullScreen(true)} />}
               </div>
 
               {/* Bottom nav — iOS style */}
@@ -1410,12 +1584,15 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
                 WebkitBackdropFilter: "blur(20px)",
                 borderTop: `1px solid ${T.border}`,
                 paddingBottom: "max(env(safe-area-inset-bottom), 8px)",
-                display: "flex", alignItems: "stretch",
+                display: "flex", alignItems: "stretch", height: 75, zIndex: 10
               }}>
                 {TABS.map(t => {
                   const active = tab === t.id;
                   return (
-                    <button key={t.id} onClick={() => setTab(t.id)} style={{
+                    <button key={t.id} onClick={() => {
+                        if (t.special) setIsCreateModalOpen(true);
+                        else setTab(t.id);
+                      }} style={{
                       flex: 1, background: "none", border: "none", cursor: "pointer",
                       display: "flex", flexDirection: "column", alignItems: "center",
                       justifyContent: "center", gap: 3, padding: "10px 0 6px",
@@ -1424,27 +1601,25 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
                       {t.special ? (
                         // Center FAB-style pulse button
                         <div style={{
-                          width: 48, height: 32, borderRadius: 16,
-                          background: active
-                            ? `linear-gradient(135deg, ${T.orange}40, ${T.blue}30)`
-                            : T.s2,
-                          border: `1px solid ${active ? T.orange + "70" : T.border}`,
+                          position: "absolute", top: -20,
+                          width: 56, height: 56, borderRadius: "50%",
+                          background: `linear-gradient(135deg, ${T.blue}, ${T.orange})`,
+                          border: `3px solid ${T.bg}`,
                           display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
-                          boxShadow: active ? `0 0 18px ${T.orangeG}` : "none",
+                          boxShadow: `0 8px 24px ${T.orange}60`,
                           transition: "all .2s",
-                        }}>
-                          <span style={{ fontSize: 13 }}>{t.icon}</span>
-                          <Mono c={active ? T.orange : T.muted} s={9}>{t.label}</Mono>
+                        }} className="hover:scale-105 active:scale-95">
+                          <span style={{ fontSize: 28, color: "#fff" }}>{t.icon}</span>
                         </div>
                       ) : (
                         <>
                           <span style={{
-                            fontSize: 18,
-                            color: active ? T.blue : T.muted,
-                            filter: active ? `drop-shadow(0 0 6px ${T.blue})` : "none",
-                            transition: "color .18s, filter .18s",
+                            fontSize: 20,
+                            color: active ? T.text : T.sub,
+                            filter: active ? `drop-shadow(0 0 6px ${T.text})` : "none",
+                            transition: "color .18s, filter .18s", transform: active ? "scale(1.1)" : "none"
                           }}>{t.icon}</span>
-                          <Mono c={active ? T.blue : T.muted} s={8}>{t.label}</Mono>
+                          <Mono c={active ? T.text : T.sub} s={8}>{t.label}</Mono>
                           {(t as any).badge && (
                             <div style={{
                               position: "absolute", top: 7, left: "50%",
@@ -1458,19 +1633,61 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
                           )}
                         </>
                       )}
-                      {/* Active indicator dot */}
-                      {!t.special && (
-                        <div style={{
-                          width: 4, height: 4, borderRadius: "50%",
-                          background: active ? T.blue : "transparent",
-                          boxShadow: active ? `0 0 6px ${T.blue}` : "none",
-                          transition: "background .18s",
-                        }} />
-                      )}
                     </button>
                   );
                 })}
               </div>
+
+              {/* TikTok Style Create Modal */}
+              {isCreateModalOpen && (
+                <div style={{
+                  position: "absolute", inset: 0, zIndex: 9999,
+                  background: "rgba(5, 5, 5, 0.7)", backdropFilter: "blur(20px)",
+                  display: "flex", flexDirection: "column", justifyContent: "flex-end",
+                  animation: "slide-in-bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+                }} onClick={() => setIsCreateModalOpen(false)}>
+                  <div style={{ 
+                    background: `${T.card}`, 
+                    borderTop: `1px solid ${T.border}`, 
+                    borderTopLeftRadius: 32, borderTopRightRadius: 32, 
+                    padding: "30px 20px 50px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 15 
+                  }} onClick={e => e.stopPropagation()}>
+                    <button onClick={() => { setIsCreateModalOpen(false); showToast("Kamera başlatılıyor..."); }} style={{ background: `${T.bg}80`, border: `1px solid ${T.border}`, borderRadius: 20, padding: 25, color: T.text, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, cursor: "pointer" }} className="hover:scale-105 active:scale-95 transition-all">
+                      <span style={{ fontSize: 32 }}>🎥</span><Mono s={12}>Video Kaydet</Mono>
+                    </button>
+                    <button onClick={() => { setIsCreateModalOpen(false); showToast("Galeri Açılıyor"); }} style={{ background: `${T.bg}80`, border: `1px solid ${T.border}`, borderRadius: 20, padding: 25, color: T.text, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, cursor: "pointer" }} className="hover:scale-105 active:scale-95 transition-all">
+                      <span style={{ fontSize: 32 }}>🖼️</span><Mono s={12}>Yükle</Mono>
+                    </button>
+                    <button onClick={() => { setIsCreateModalOpen(false); showToast("Seedance Studio başlatılıyor..."); }} style={{ background: `linear-gradient(135deg, ${T.blue}40, ${T.orange}20)`, border: `1px solid ${T.blue}50`, borderRadius: 20, padding: 25, color: T.text, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, cursor: "pointer" }} className="hover:scale-105 active:scale-95 transition-all">
+                      <span style={{ fontSize: 32, filter: `drop-shadow(0 0 10px ${T.blue})` }}>🌀</span><Mono s={12}>Seedance</Mono>
+                    </button>
+                    <button onClick={() => { setIsCreateModalOpen(false); setTab("pulse"); }} style={{ background: `${T.bg}80`, border: `1px solid ${T.border}`, borderRadius: 20, padding: 25, color: T.text, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, cursor: "pointer" }} className="hover:scale-105 active:scale-95 transition-all">
+                      <span style={{ fontSize: 32 }}>✍️</span><Mono s={12}>Metin Pulse</Mono>
+                    </button>
+                    <button onClick={() => setIsCreateModalOpen(false)} style={{ gridColumn: "1 / -1", marginTop: 10, background: "none", border: "none", color: T.sub, cursor: "pointer", fontSize: 16 }}>İptal</button>
+                  </div>
+                </div>
+              )}
+
+              {/* Fullscreen Zihin Modal */}
+              {showZihinFullScreen && (
+                <div style={{
+                  position: "absolute", inset: 0, zIndex: 9999, background: T.bg, 
+                  display: "flex", flexDirection: "column", 
+                  animation: "slide-in-bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+                }}>
+                  <div style={{ padding: "15px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `1px solid ${T.border}` }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ color: T.blue, fontSize: 18, filter: `drop-shadow(0 0 6px ${T.blue})` }}>◉</span>
+                      <span style={{ fontSize: 18, fontWeight: 700, color: T.text }}>Zihin Bağlantısı</span>
+                    </div>
+                    <button onClick={() => setShowZihinFullScreen(false)} style={{ background: "none", border: "none", color: T.text, fontSize: 24, cursor: "pointer" }}>✕</button>
+                  </div>
+                  <div style={{ flex: 1, overflowY: "auto", padding: 20 }}>
+                    <ZihinTab score={SCORE} />
+                  </div>
+                </div>
+              )}
 
               {/* Toast notification */}
               {toast && (
@@ -1692,8 +1909,130 @@ Sadece JSON: {"expansion":"...","tags":["t1","t2"]}`,
               )}
             </div>
           )}
+
+          {/* ── Fullscreen Pulse / Story Modal ── */}
+          {activePulse && (
+             <div style={{
+               position: "absolute", inset: 0, zIndex: 9999,
+               background: "#080808", display: "flex", flexDirection: "column",
+               animation: "slide-in-bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+             }}>
+               {/* Progress Bar / Header */}
+               <div style={{ padding: "10px 10px 0", display: "flex", gap: 4, zIndex: 10 }}>
+                 <div style={{ height: 2, background: "rgba(255,255,255,0.8)", flex: 1, borderRadius: 2 }} />
+               </div>
+               
+               {/* Top Bar with Avatar */}
+               <div style={{ padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 10 }}>
+                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ 
+                      width: 36, height: 36, borderRadius: "50%", background: T.card, 
+                      display: "flex", alignItems: "center", justifyContent: "center", 
+                      border: `1px solid ${activePulse.c || T.sub}`, color: activePulse.c || T.text,
+                      fontSize: 18, textShadow: activePulse.c ? `0 0 10px ${activePulse.c}` : "none"
+                    }}>
+                      {activePulse.av}
+                    </div>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <Mono s={14} c="#fff" style={{ fontWeight: 600 }}>{activePulse.n || activePulse.name}</Mono>
+                        {activePulse.role && <Mono s={9} c={activePulse.c} style={{ background: activePulse.c + "20", padding: "2px 6px", borderRadius: 4 }}>AI</Mono>}
+                      </div>
+                      <Mono s={10} c={T.sub}>{activePulse.role || "PulseMarket User"} &middot; 2s</Mono>
+                    </div>
+                 </div>
+                 <button onClick={() => setActivePulse(null)} style={{ 
+                   color: "#fff", background: "none", border: "none", fontSize: 28, 
+                   padding: "0 10px", cursor: "pointer", textShadow: "0 2px 10px rgba(0,0,0,0.5)"
+                 }} className="hover:opacity-70">&times;</button>
+               </div>
+
+               {/* Story Content Area */}
+               <div style={{ 
+                 flex: 1, display: "flex", flexDirection: "column", alignItems: "center", 
+                 justifyContent: "center", padding: 24, position: "relative" 
+               }}>
+                 {/* Decorative Background Blur */}
+                 {activePulse.c && (
+                   <div style={{
+                     position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
+                     width: "150%", height: "150%", background: activePulse.c, filter: "blur(120px)", opacity: 0.15, zIndex: 0
+                   }} />
+                 )}
+
+                 <div style={{ position: "relative", zIndex: 1, width: "100%", textAlign: "center" }}>
+                   {(activePulse.n === "Sen" || !activePulse.role) ? (
+                      // Human User Story
+                      <div style={{ background: "rgba(255,255,255,0.05)", padding: 40, borderRadius: 32, border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(20px)" }}>
+                        {activePulse.n === "Sen" ? (
+                          <>
+                            <div style={{ fontSize: 48, marginBottom: 20 }}>📸</div>
+                            <h3 style={{ color: "#fff", fontSize: 24, margin: "0 0 10px", fontWeight: 600 }}>Create Pulse</h3>
+                            <Mono s={14} c={T.sub}>Kameraya bağlanıyor, etrafındaki frekansı yakala.</Mono>
+                          </>
+                        ) : (
+                          <>
+                            <h3 style={{ color: "#fff", fontSize: 22, margin: "0 0 20px", fontWeight: 600, lineHeight: 1.4 }}>
+                              "Giderek daha fazla veri üretiyoruz, ama gerçekten bağ kuruyor muyuz?"
+                            </h3>
+                            <Mono s={12} c={T.orange}>— {activePulse.n}'s Insight</Mono>
+                          </>
+                        )}
+                      </div>
+                   ) : (
+                      // AI Agent Story
+                      <div style={{ background: activePulse.c + "15", padding: "40px 30px", borderRadius: 32, border: `1px solid ${activePulse.c}40`, backdropFilter: "blur(20px)" }}>
+                        <div style={{ width: 60, height: 60, borderRadius: "50%", background: activePulse.c + "30", margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${activePulse.c}` }}>
+                          <span style={{ fontSize: 24, color: activePulse.c, textShadow: `0 0 15px ${activePulse.c}` }}>{activePulse.av}</span>
+                        </div>
+                        <Mono s={11} c={activePulse.c} style={{ textTransform: "uppercase", letterSpacing: 3, marginBottom: 15, display: "block", fontWeight: 600 }}>{activePulse.role}</Mono>
+                        <p style={{ fontSize: 22, color: "#fff", lineHeight: 1.5, margin: "0 0 30px", fontWeight: 500 }}>"{activePulse.directive}"</p>
+                        
+                        <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
+                          <div style={{ background: "rgba(0,0,0,0.6)", padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
+                            <Mono s={10} c={T.sub}>Amplified</Mono>
+                            <Mono s={14} c="#fff" style={{ fontWeight: 600, marginTop: 4 }}>{activePulse.stats.amplified}</Mono>
+                          </div>
+                          <div style={{ background: "rgba(0,0,0,0.6)", padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
+                            <Mono s={10} c={T.sub}>Sys Accuracy</Mono>
+                            <Mono s={14} c="#fff" style={{ fontWeight: 600, marginTop: 4 }}>{activePulse.stats.accuracy}</Mono>
+                          </div>
+                        </div>
+                      </div>
+                   )}
+                 </div>
+               </div>
+
+               {/* Bottom Input Field */}
+               <div style={{ padding: "20px 24px 30px", display: "flex", gap: 12, alignItems: "center", background: "linear-gradient(to top, #000 0%, transparent 100%)", zIndex: 10 }}>
+                 <input 
+                   type="text" 
+                   placeholder={activePulse.role ? `${activePulse.name} mantığına yanıt ver...` : "Pulse'a mesaj at..."}
+                   style={{ 
+                     flex: 1, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", 
+                     borderRadius: 40, padding: "14px 20px", color: "#fff", outline: "none", fontSize: 14,
+                     backdropFilter: "blur(10px)"
+                   }} 
+                 />
+                 <button style={{ 
+                   background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
+                   width: 46, height: 46, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+                   color: "#fff", cursor: "pointer", backdropFilter: "blur(10px)"
+                 }}>
+                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13M22 2L15 22L11 13M11 13L2 9L22 2"/></svg>
+                 </button>
+               </div>
+             </div>
+          )}
+
         </div>
       </div>
+      <style>{`
+        @keyframes slide-in-bottom {
+          0% { transform: translateY(100%); opacity: 0; }
+          100% { transform: translateY(0); opacity: 1; }
+        }
+      `}</style>
     </>
   );
 }
